@@ -1,0 +1,64 @@
+@api = http://127.0.0.1:3100/api/v1
+# Paste here the accessToken of each login
+@memberToken =
+@adminToken =
+@lessonId = 1
+@bookingId = 1
+
+### Health
+GET http://127.0.0.1:3100/health
+
+### Register
+POST {{api}}/auth/register
+Content-Type: application/json
+
+{ "email": "ana@example.com", "name": "Ana", "password": "a-long-example-password" }
+
+### Log in
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "ana@example.com", "password": "a-long-example-password" }
+
+### Upcoming lessons
+GET {{api}}/lessons?page=1&pageSize=10
+
+### Lessons between two dates
+GET {{api}}/lessons?from=2030-01-01T00:00:00Z&to=2030-12-31T23:59:59Z
+
+### One lesson
+GET {{api}}/lessons/{{lessonId}}
+
+### Create a lesson (admin)
+POST {{api}}/lessons
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "title": "Yoga", "startsAt": "2030-05-01T18:00:00Z", "durationMinutes": 60, "capacity": 10 }
+
+### Change its title or capacity (admin)
+PATCH {{api}}/lessons/{{lessonId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "capacity": 12 }
+
+### Who comes and who waits (admin)
+GET {{api}}/lessons/{{lessonId}}/bookings
+Authorization: Bearer {{adminToken}}
+
+### Cancel a lesson (admin)
+POST {{api}}/lessons/{{lessonId}}/cancel
+Authorization: Bearer {{adminToken}}
+
+### Book
+POST {{api}}/lessons/{{lessonId}}/bookings
+Authorization: Bearer {{memberToken}}
+
+### My bookings
+GET {{api}}/me/bookings
+Authorization: Bearer {{memberToken}}
+
+### Cancel a booking
+DELETE {{api}}/bookings/{{bookingId}}
+Authorization: Bearer {{memberToken}}

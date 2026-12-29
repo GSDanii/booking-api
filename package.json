@@ -24,6 +24,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "create-admin": "node --env-file-if-exists=.env dist/commands/create-admin.js",
+    "seed": "node --env-file-if-exists=.env dist/commands/seed.js",
+    "rush": "node --env-file-if-exists=.env dist/commands/rush.js",
     "migration:run": "node --env-file-if-exists=.env node_modules/typeorm/cli.js migration:run -d dist/db/data-source.js",
     "migration:revert": "node --env-file-if-exists=.env node_modules/typeorm/cli.js migration:revert -d dist/db/data-source.js"
   },
