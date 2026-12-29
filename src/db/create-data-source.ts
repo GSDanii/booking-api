@@ -1,9 +1,10 @@
 import mysql, { type PoolOptions } from 'mysql2';
 import { DataSource } from 'typeorm';
-import type { Env } from '#/config/env.js';
+import type { DatabaseEnv } from '#/config/env.js';
 import { CreateSchema1798502400000 } from '#/db/migrations/1798502400000-create-schema.js';
-
-type DatabaseEnv = Pick<Env, 'DB_HOST' | 'DB_PORT' | 'DB_NAME' | 'DB_USER' | 'DB_PASSWORD'>;
+import { Booking } from '#/models/entities/booking.js';
+import { Lesson } from '#/models/entities/lesson.js';
+import { User } from '#/models/entities/user.js';
 
 // TypeORM has no hook for new connections, so the session is set up through the driver it uses.
 const driver = {
@@ -29,6 +30,7 @@ export function createDataSource(env: DatabaseEnv): DataSource {
     // mysql2 needs TLS to send the password; the certificate MySQL generates for itself cannot be verified.
     ssl: { rejectUnauthorized: false },
     synchronize: false,
+    entities: [User, Lesson, Booking],
     migrations: [CreateSchema1798502400000],
   });
 }

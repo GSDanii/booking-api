@@ -39,8 +39,8 @@ export const errorHandler: ErrorRequestHandler = (error, request, response, next
   }
 
   const appError = toAppError(error);
-  const { status, code, title } = appError;
+  const { status, code, title, errors } = appError;
   if (status >= 500) request.log.error({ err: appError.cause ?? appError }, title);
 
-  response.status(status).type('application/problem+json').json({ status, code, title });
+  response.status(status).type('application/problem+json').json({ status, code, title, errors });
 };

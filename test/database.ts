@@ -1,3 +1,4 @@
+import type { DataSource } from 'typeorm';
 import { createDataSource } from '#/db/create-data-source.js';
 
 // The db-test service of compose.yaml.
@@ -11,4 +12,11 @@ export const testDatabase = {
 
 export function createTestDataSource(port = testDatabase.DB_PORT) {
   return createDataSource({ ...testDatabase, DB_PORT: port });
+}
+
+// Bookings first: they reference the other two.
+export async function emptyTables(dataSource: DataSource): Promise<void> {
+  for (const table of ['bookings', 'lessons', 'users']) {
+    await dataSource.query(`DELETE FROM ${table}`);
+  }
 }
