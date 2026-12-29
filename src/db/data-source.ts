@@ -1,5 +1,5 @@
-import { loadEnv } from '#/config/env.js';
+import { loadDatabaseEnv } from '#/config/env.js';
 import { createDataSource } from './create-data-source.js';
 
 // The TypeORM CLI needs a file whose only data source is its default export.
-export default createDataSource(loadEnv(process.env));
+export default createDataSource(loadDatabaseEnv(process.env));

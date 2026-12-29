@@ -9,7 +9,12 @@ const logger = createLogger(env.LOG_LEVEL);
 const dataSource = createDataSource(env);
 await dataSource.initialize();
 
-const app = createApp({ dataSource, logger });
+const app = createApp({
+  dataSource,
+  logger,
+  jwtSecret: env.JWT_SECRET,
+  authRateLimit: env.AUTH_RATE_LIMIT,
+});
 const server = app.listen(env.PORT, env.HOST, (error) => {
   if (error) throw error;
   logger.info({ host: env.HOST, port: env.PORT }, 'Listening');

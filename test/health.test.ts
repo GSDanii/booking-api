@@ -3,6 +3,7 @@ import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { createApp } from '#/app.js';
 import { createLogger } from '#/config/logger.js';
+import { testConfig } from './app.js';
 import { createTestDataSource } from './database.js';
 import { startDatabaseProxy } from './proxy.js';
 
@@ -12,7 +13,7 @@ describe('GET /health', () => {
   it('answers ok while the database responds', async () => {
     const dataSource = await createTestDataSource().initialize();
 
-    const response = await request(createApp({ dataSource, logger })).get('/health');
+    const response = await request(createApp({ ...testConfig, dataSource, logger })).get('/health');
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ status: 'ok' });
@@ -26,7 +27,7 @@ describe('GET /health', () => {
     api.get('/query', async () => {
       await dataSource.query('SELECT 1');
     });
-    const app = createApp({ dataSource, logger, api });
+    const app = createApp({ ...testConfig, dataSource, logger, api });
     proxy.stop();
 
     for (const path of ['/health', '/api/v1/query']) {

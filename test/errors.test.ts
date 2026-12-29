@@ -3,6 +3,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '#/app.js';
 import { createLogger } from '#/config/logger.js';
+import { testConfig } from './app.js';
 import { createTestDataSource } from './database.js';
 
 const logs: string[] = [];
@@ -22,7 +23,7 @@ api.get('/locked', async () => {
   });
 });
 
-const app = createApp({ dataSource, logger, api });
+const app = createApp({ ...testConfig, dataSource, logger, api });
 
 beforeAll(async () => {
   await dataSource.initialize();
