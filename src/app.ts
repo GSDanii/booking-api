@@ -3,6 +3,7 @@ import helmet from 'helmet';
 import type { Logger } from 'pino';
 import type { DataSource } from 'typeorm';
 import { AccessTokens } from '#/models/access-token.js';
+import { LessonModel } from '#/models/lesson.js';
 import { UserModel } from '#/models/user.js';
 import { errorHandler } from '#/middlewares/error-handler.js';
 import { notFound } from '#/middlewares/not-found.js';
@@ -10,6 +11,7 @@ import { limitPerMinute } from '#/middlewares/rate-limit.js';
 import { requestLogger } from '#/middlewares/request-logger.js';
 import { authRoutes } from '#/routes/auth.js';
 import { healthRoutes } from '#/routes/health.js';
+import { lessonRoutes } from '#/routes/lessons.js';
 
 interface AppDependencies {
   dataSource: DataSource;
@@ -27,6 +29,7 @@ export function createApp({
   api = Router(),
 }: AppDependencies): Express {
   const users = new UserModel(dataSource);
+  const lessons = new LessonModel(dataSource);
   const tokens = new AccessTokens(jwtSecret);
   const app = express();
   app.disable('x-powered-by');
@@ -35,6 +38,7 @@ export function createApp({
   app.use(express.json({ limit: '100kb' }));
   app.use(healthRoutes(dataSource));
   app.use('/api/v1/auth', authRoutes(users, tokens, limitPerMinute(authRateLimit)));
+  app.use('/api/v1/lessons', lessonRoutes(lessons, tokens));
   app.use('/api/v1', api);
   app.use(notFound);
   app.use(errorHandler);
