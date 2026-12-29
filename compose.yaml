@@ -1,0 +1,70 @@
+name: booking-api
+
+x-db-environment: &db-environment
+  DB_HOST: db
+  DB_PORT: 3306
+  DB_NAME: ${DB_NAME}
+  DB_USER: ${DB_USER}
+  DB_PASSWORD: ${DB_PASSWORD}
+
+# Over TCP on purpose: the temporary server MySQL runs while initialising only listens on a socket.
+x-healthcheck: &healthcheck
+  test: ['CMD-SHELL', 'mysqladmin ping --protocol=TCP -h 127.0.0.1 --silent']
+  interval: 2s
+  timeout: 3s
+  retries: 60
+
+services:
+  db:
+    image: mysql:9.7
+    environment:
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_RANDOM_ROOT_PASSWORD: 'yes'
+    ports:
+      - '127.0.0.1:3310:3306'
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck: *healthcheck
+
+  migrate:
+    build: .
+    image: booking-api
+    command: ['npm', 'run', 'migration:run']
+    environment: *db-environment
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    image: booking-api
+    # The image is the one built for migrate: it is not in any registry.
+    pull_policy: never
+    environment:
+      <<: *db-environment
+      HOST: 0.0.0.0
+      PORT: 3100
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    ports:
+      - '127.0.0.1:3100:3100'
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  db-test:
+    image: mysql:9.7
+    profiles: [test]
+    environment:
+      MYSQL_DATABASE: booking_test
+      MYSQL_USER: booking_test
+      MYSQL_PASSWORD: booking_test_password
+      MYSQL_RANDOM_ROOT_PASSWORD: 'yes'
+    ports:
+      - '127.0.0.1:3311:3306'
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck: *healthcheck
+
+volumes:
+  db-data:
